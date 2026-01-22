@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drupal HTML Normalizer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0678be;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: #0678be;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #0678be;
+            padding-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 400px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #0678be;
+            box-shadow: 0 0 0 2px rgba(6, 120, 190, 0.2);
+        }
+
+        .button-row {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        button {
+            background-color: #0678be;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin: 0 5px;
+        }
+
+        button:hover {
+            background-color: #055a8f;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button.secondary {
+            background-color: #666;
+        }
+
+        button.secondary:hover {
+            background-color: #555;
+        }
+
+        button.copy-btn {
+            background-color: #28a745;
+        }
+
+        button.copy-btn:hover {
+            background-color: #218838;
+        }
+
+        .options {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .options h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .option-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .option-item label {
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .status.success {
+            display: block;
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            display: block;
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0678be;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .info-box h4 {
+            margin: 0 0 10px 0;
+            color: #0678be;
+        }
+
+        .info-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .info-box li {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        #output {
+            background-color: #f8f9fa;
+        }
+
+        .preview-toggle {
+            margin-top: 15px;
+            text-align: right;
+        }
+
+        .preview-toggle button {
+            padding: 8px 15px;
+            font-size: 13px;
+        }
+
+        .preview-area {
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            min-height: 100px;
+            display: none;
+        }
+
+        .preview-area.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>Drupal HTML Normalizer</h1>
+    <p class="subtitle">Fix HTML for CKEditor Full HTML fields in Drupal</p>
+
+    <div class="info-box">
+        <h4>What this tool does:</h4>
+        <ul>
+            <li>Converts <code>&lt;style&gt;</code> blocks to inline styles</li>
+            <li>Removes problematic attributes that Drupal strips</li>
+            <li>Converts deprecated tags to modern equivalents</li>
+            <li>Fixes nested structure issues</li>
+            <li>Preserves your styling while making HTML Drupal-compatible</li>
+        </ul>
+    </div>
+
+    <div class="options">
+        <h3>Conversion Options</h3>
+        <div class="options-grid">
+            <div class="option-item">
+                <input type="checkbox" id="opt-inline-styles" checked>
+                <label for="opt-inline-styles">Convert style blocks to inline styles</label>
+            </div>
+            <div class="option-item">
+                <input type="checkbox" id="opt-remove-scripts" checked>
+                <label for="opt-remove-scripts">Remove script tags</label>
+            </div>
+            <div class="option-item">
+                <input type="checkbox" id="opt-remove-comments" checked>
+                <label for="opt-remove-comments">Remove HTML comments</label>
+            </div>
+            <div class="option-item">
+                <input type="checkbox" id="opt-fix-tables" checked>
+                <label for="opt-fix-tables">Fix table structure</label>
+            </div>
+            <div class="option-item">
+                <input type="checkbox" id="opt-convert-deprecated" checked>
+                <label for="opt-convert-deprecated">Convert deprecated tags</label>
+            </div>
+            <div class="option-item">
+                <input type="checkbox" id="opt-clean-attributes" checked>
+                <label for="opt-clean-attributes">Clean problematic attributes</label>
+            </div>
+            <div class="option-item">
+                <input type="checkbox" id="opt-fix-links" checked>
+                <label for="opt-fix-links">Fix link targets and protocols</label>
+            </div>
+            <div class="option-item">
+                <input type="checkbox" id="opt-normalize-whitespace">
+                <label for="opt-normalize-whitespace">Normalize whitespace</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="button-row">
+        <button onclick="convertHTML()">Convert HTML</button>
+        <button class="secondary" onclick="clearAll()">Clear All</button>
+        <button class="copy-btn" onclick="copyOutput()">Copy Output</button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="container">
+        <div class="panel">
+            <h2>Input HTML</h2>
+            <textarea id="input" placeholder="Paste your HTML here..."></textarea>
+        </div>
+        <div class="panel">
+            <h2>Drupal-Safe Output</h2>
+            <textarea id="output" readonly placeholder="Converted HTML will appear here..."></textarea>
+            <div class="preview-toggle">
+                <button onclick="togglePreview()">Toggle Preview</button>
+            </div>
+            <div id="preview" class="preview-area"></div>
+        </div>
+    </div>
+
+    <script>
+        // HTML Normalization for Drupal CKEditor
+
+        function getOptions() {
+            return {
+                inlineStyles: document.getElementById('opt-inline-styles').checked,
+                removeScripts: document.getElementById('opt-remove-scripts').checked,
+                removeComments: document.getElementById('opt-remove-comments').checked,
+                fixTables: document.getElementById('opt-fix-tables').checked,
+                convertDeprecated: document.getElementById('opt-convert-deprecated').checked,
+                cleanAttributes: document.getElementById('opt-clean-attributes').checked,
+                fixLinks: document.getElementById('opt-fix-links').checked,
+                normalizeWhitespace: document.getElementById('opt-normalize-whitespace').checked
+            };
+        }
+
+        function showStatus(message, isError = false) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + (isError ? 'error' : 'success');
+            setTimeout(() => {
+                status.className = 'status';
+            }, 3000);
+        }
+
+        function convertHTML() {
+            const input = document.getElementById('input').value;
+            const options = getOptions();
+
+            if (!input.trim()) {
+                showStatus('Please enter some HTML to convert.', true);
+                return;
+            }
+
+            try {
+                const output = normalizeHTML(input, options);
+                document.getElementById('output').value = output;
+                document.getElementById('preview').innerHTML = output;
+                showStatus('HTML converted successfully!');
+            } catch (e) {
+                showStatus('Error converting HTML: ' + e.message, true);
+                console.error(e);
+            }
+        }
+
+        function normalizeHTML(html, options) {
+            // Create a temporary DOM element to parse the HTML
+            const parser = new DOMParser();
+
+            // Extract style blocks before parsing
+            let styleRules = {};
+            if (options.inlineStyles) {
+                styleRules = extractStyleRules(html);
+            }
+
+            // Remove style blocks from HTML before parsing
+            let cleanedHtml = html.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
+
+            // Remove scripts if option is enabled
+            if (options.removeScripts) {
+                cleanedHtml = cleanedHtml.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+            }
+
+            // Remove comments if option is enabled
+            if (options.removeComments) {
+                cleanedHtml = cleanedHtml.replace(/<!--[\s\S]*?-->/g, '');
+            }
+
+            // Wrap in a container for parsing
+            const doc = parser.parseFromString('<div id="__wrapper__">' + cleanedHtml + '</div>', 'text/html');
+            const wrapper = doc.getElementById('__wrapper__');
+
+            // Apply transformations
+            if (options.inlineStyles) {
+                applyInlineStyles(wrapper, styleRules);
+            }
+
+            if (options.convertDeprecated) {
+                convertDeprecatedTags(wrapper);
+            }
+
+            if (options.cleanAttributes) {
+                cleanProblematicAttributes(wrapper);
+            }
+
+            if (options.fixTables) {
+                fixTableStructure(wrapper);
+            }
+
+            if (options.fixLinks) {
+                fixLinks(wrapper);
+            }
+
+            // Get the processed HTML
+            let result = wrapper.innerHTML;
+
+            // Normalize whitespace if option is enabled
+            if (options.normalizeWhitespace) {
+                result = result
+                    .replace(/\s+/g, ' ')
+                    .replace(/>\s+</g, '>\n<')
+                    .trim();
+            }
+
+            // Pretty print the HTML
+            result = prettyPrintHTML(result);
+
+            return result;
+        }
+
+        function extractStyleRules(html) {
+            const rules = {};
+            const styleRegex = /<style[^>]*>([\s\S]*?)<\/style>/gi;
+            let match;
+
+            while ((match = styleRegex.exec(html)) !== null) {
+                const cssText = match[1];
+                parseCSS(cssText, rules);
+            }
+
+            return rules;
+        }
+
+        function parseCSS(cssText, rules) {
+            // Remove CSS comments
+            cssText = cssText.replace(/\/\*[\s\S]*?\*\//g, '');
+
+            // Match CSS rules (selector { properties })
+            const ruleRegex = /([^{]+)\{([^}]*)\}/g;
+            let match;
+
+            while ((match = ruleRegex.exec(cssText)) !== null) {
+                const selectors = match[1].trim().split(',').map(s => s.trim());
+                const properties = match[2].trim();
+
+                selectors.forEach(selector => {
+                    // Skip complex selectors that can't be easily inlined
+                    if (selector.includes(':') && !selector.includes('::')) {
+                        // Skip pseudo-classes like :hover, :focus
+                        return;
+                    }
+                    if (selector.includes('::')) {
+                        // Skip pseudo-elements
+                        return;
+                    }
+
+                    if (!rules[selector]) {
+                        rules[selector] = '';
+                    }
+                    rules[selector] += properties + ';';
+                });
+            }
+
+            return rules;
+        }
+
+        function applyInlineStyles(element, rules) {
+            for (const [selector, styles] of Object.entries(rules)) {
+                try {
+                    const elements = element.querySelectorAll(selector);
+                    elements.forEach(el => {
+                        const existingStyle = el.getAttribute('style') || '';
+                        const newStyle = existingStyle + styles;
+                        el.setAttribute('style', cleanupStyles(newStyle));
+                    });
+                } catch (e) {
+                    // Invalid selector, skip it
+                    console.warn('Invalid CSS selector:', selector);
+                }
+            }
+        }
+
+        function cleanupStyles(styleString) {
+            // Parse and deduplicate style properties
+            const properties = {};
+            const parts = styleString.split(';').filter(p => p.trim());
+
+            parts.forEach(part => {
+                const colonIndex = part.indexOf(':');
+                if (colonIndex > 0) {
+                    const prop = part.substring(0, colonIndex).trim().toLowerCase();
+                    const value = part.substring(colonIndex + 1).trim();
+                    if (prop && value) {
+                        properties[prop] = value;
+                    }
+                }
+            });
+
+            // Rebuild style string
+            return Object.entries(properties)
+                .map(([prop, value]) => `${prop}: ${value}`)
+                .join('; ');
+        }
+
+        function convertDeprecatedTags(element) {
+            // Convert <center> to <div style="text-align: center">
+            element.querySelectorAll('center').forEach(el => {
+                const div = document.createElement('div');
+                div.style.textAlign = 'center';
+                div.innerHTML = el.innerHTML;
+                copyAttributes(el, div);
+                el.parentNode.replaceChild(div, el);
+            });
+
+            // Convert <font> to <span> with styles
+            element.querySelectorAll('font').forEach(el => {
+                const span = document.createElement('span');
+                span.innerHTML = el.innerHTML;
+
+                let styles = [];
+                if (el.getAttribute('color')) {
+                    styles.push('color: ' + el.getAttribute('color'));
+                }
+                if (el.getAttribute('face')) {
+                    styles.push('font-family: ' + el.getAttribute('face'));
+                }
+                if (el.getAttribute('size')) {
+                    const sizeMap = {
+                        '1': '10px', '2': '13px', '3': '16px', '4': '18px',
+                        '5': '24px', '6': '32px', '7': '48px'
+                    };
+                    styles.push('font-size: ' + (sizeMap[el.getAttribute('size')] || '16px'));
+                }
+
+                if (styles.length > 0) {
+                    span.setAttribute('style', styles.join('; '));
+                }
+
+                el.parentNode.replaceChild(span, el);
+            });
+
+            // Convert <b> to <strong>
+            element.querySelectorAll('b').forEach(el => {
+                const strong = document.createElement('strong');
+                strong.innerHTML = el.innerHTML;
+                copyAttributes(el, strong);
+                el.parentNode.replaceChild(strong, el);
+            });
+
+            // Convert <i> to <em>
+            element.querySelectorAll('i').forEach(el => {
+                const em = document.createElement('em');
+                em.innerHTML = el.innerHTML;
+                copyAttributes(el, em);
+                el.parentNode.replaceChild(em, el);
+            });
+
+            // Convert <s> and <strike> to <del>
+            element.querySelectorAll('s, strike').forEach(el => {
+                const del = document.createElement('del');
+                del.innerHTML = el.innerHTML;
+                copyAttributes(el, del);
+                el.parentNode.replaceChild(del, el);
+            });
+
+            // Convert <u> to <span> with text-decoration
+            element.querySelectorAll('u').forEach(el => {
+                const span = document.createElement('span');
+                span.innerHTML = el.innerHTML;
+                span.style.textDecoration = 'underline';
+                copyAttributes(el, span);
+                el.parentNode.replaceChild(span, el);
+            });
+        }
+
+        function copyAttributes(source, target) {
+            for (const attr of source.attributes) {
+                if (attr.name !== 'style') {
+                    target.setAttribute(attr.name, attr.value);
+                } else {
+                    // Merge styles
+                    const existingStyle = target.getAttribute('style') || '';
+                    target.setAttribute('style', existingStyle + '; ' + attr.value);
+                }
+            }
+        }
+
+        function cleanProblematicAttributes(element) {
+            const allElements = element.querySelectorAll('*');
+
+            // Attributes that Drupal/CKEditor often strips or has issues with
+            const problematicAttrs = [
+                'onload', 'onerror', 'onclick', 'onmouseover', 'onmouseout',
+                'onfocus', 'onblur', 'onchange', 'onsubmit', 'onreset',
+                'onkeydown', 'onkeyup', 'onkeypress',
+                'data-mce-style', 'data-mce-href', 'data-mce-src',
+                'contenteditable', 'spellcheck'
+            ];
+
+            allElements.forEach(el => {
+                problematicAttrs.forEach(attr => {
+                    el.removeAttribute(attr);
+                });
+
+                // Clean up empty class attributes
+                if (el.getAttribute('class') === '') {
+                    el.removeAttribute('class');
+                }
+
+                // Clean up empty style attributes
+                if (el.getAttribute('style') === '') {
+                    el.removeAttribute('style');
+                }
+            });
+        }
+
+        function fixTableStructure(element) {
+            element.querySelectorAll('table').forEach(table => {
+                // Ensure table has tbody if it has tr children directly
+                const directTrs = Array.from(table.children).filter(c => c.tagName === 'TR');
+                if (directTrs.length > 0) {
+                    const tbody = document.createElement('tbody');
+                    directTrs.forEach(tr => {
+                        tbody.appendChild(tr);
+                    });
+                    table.appendChild(tbody);
+                }
+
+                // Add border attribute if it has border style but no attribute
+                const style = table.getAttribute('style') || '';
+                if (style.includes('border') && !table.hasAttribute('border')) {
+                    table.setAttribute('border', '1');
+                }
+
+                // Ensure width/height attributes are preserved as styles
+                if (table.hasAttribute('width')) {
+                    const width = table.getAttribute('width');
+                    const existingStyle = table.getAttribute('style') || '';
+                    if (!existingStyle.includes('width')) {
+                        table.setAttribute('style', existingStyle + '; width: ' +
+                            (width.includes('%') || width.includes('px') ? width : width + 'px'));
+                    }
+                }
+
+                // Fix cells
+                table.querySelectorAll('td, th').forEach(cell => {
+                    // Convert deprecated attributes to styles
+                    ['width', 'height', 'bgcolor', 'valign', 'align'].forEach(attr => {
+                        if (cell.hasAttribute(attr)) {
+                            const value = cell.getAttribute(attr);
+                            let styleValue = '';
+
+                            switch (attr) {
+                                case 'width':
+                                case 'height':
+                                    styleValue = `${attr}: ${value.includes('%') || value.includes('px') ? value : value + 'px'}`;
+                                    break;
+                                case 'bgcolor':
+                                    styleValue = `background-color: ${value}`;
+                                    break;
+                                case 'valign':
+                                    styleValue = `vertical-align: ${value}`;
+                                    break;
+                                case 'align':
+                                    styleValue = `text-align: ${value}`;
+                                    break;
+                            }
+
+                            if (styleValue) {
+                                const existingStyle = cell.getAttribute('style') || '';
+                                cell.setAttribute('style', existingStyle + '; ' + styleValue);
+                            }
+                        }
+                    });
+                });
+            });
+        }
+
+        function fixLinks(element) {
+            element.querySelectorAll('a').forEach(link => {
+                // Ensure external links have proper target
+                const href = link.getAttribute('href') || '';
+
+                // Fix protocol-relative URLs
+                if (href.startsWith('//')) {
+                    link.setAttribute('href', 'https:' + href);
+                }
+
+                // Add rel="noopener noreferrer" for external links with target="_blank"
+                if (link.getAttribute('target') === '_blank') {
+                    const rel = link.getAttribute('rel') || '';
+                    if (!rel.includes('noopener')) {
+                        link.setAttribute('rel', (rel + ' noopener noreferrer').trim());
+                    }
+                }
+
+                // Remove javascript: links
+                if (href.toLowerCase().startsWith('javascript:')) {
+                    link.removeAttribute('href');
+                    link.setAttribute('role', 'button');
+                }
+            });
+
+            // Fix images
+            element.querySelectorAll('img').forEach(img => {
+                // Ensure alt attribute exists
+                if (!img.hasAttribute('alt')) {
+                    img.setAttribute('alt', '');
+                }
+
+                // Convert width/height attributes to styles if not already present
+                ['width', 'height'].forEach(attr => {
+                    if (img.hasAttribute(attr)) {
+                        const value = img.getAttribute(attr);
+                        const existingStyle = img.getAttribute('style') || '';
+                        if (!existingStyle.includes(attr)) {
+                            img.setAttribute('style', existingStyle + `; ${attr}: ${value.includes('%') || value.includes('px') ? value : value + 'px'}`);
+                        }
+                    }
+                });
+            });
+        }
+
+        function prettyPrintHTML(html) {
+            // Simple HTML formatter
+            let result = '';
+            let indent = 0;
+            const indentStr = '  ';
+
+            // Split by tags while keeping the tags
+            const tokens = html.split(/(<[^>]+>)/g).filter(t => t.trim());
+
+            const voidElements = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+                                  'link', 'meta', 'param', 'source', 'track', 'wbr'];
+            const inlineElements = ['a', 'abbr', 'b', 'bdo', 'br', 'cite', 'code', 'dfn',
+                                   'em', 'i', 'img', 'kbd', 'q', 'samp', 'small', 'span',
+                                   'strong', 'sub', 'sup', 'var'];
+
+            let prevWasInline = false;
+
+            tokens.forEach((token, index) => {
+                const isTag = token.startsWith('<');
+                const isClosingTag = token.startsWith('</');
+                const isSelfClosing = token.endsWith('/>') ||
+                    voidElements.some(v => token.toLowerCase().startsWith('<' + v));
+
+                let tagName = '';
+                if (isTag) {
+                    const match = token.match(/<\/?([a-zA-Z0-9]+)/);
+                    if (match) tagName = match[1].toLowerCase();
+                }
+
+                const isInline = inlineElements.includes(tagName);
+
+                if (isClosingTag && !isInline) {
+                    indent = Math.max(0, indent - 1);
+                }
+
+                if (isTag) {
+                    if (!isInline && !prevWasInline) {
+                        result += '\n' + indentStr.repeat(indent) + token;
+                    } else {
+                        result += token;
+                    }
+                } else {
+                    // Text content
+                    result += token.trim();
+                }
+
+                if (isTag && !isClosingTag && !isSelfClosing && !isInline) {
+                    indent++;
+                }
+
+                prevWasInline = isInline || !isTag;
+            });
+
+            return result.trim();
+        }
+
+        function clearAll() {
+            document.getElementById('input').value = '';
+            document.getElementById('output').value = '';
+            document.getElementById('preview').innerHTML = '';
+            document.getElementById('preview').classList.remove('visible');
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('output');
+            if (!output.value) {
+                showStatus('Nothing to copy!', true);
+                return;
+            }
+
+            output.select();
+            document.execCommand('copy');
+
+            // Try modern clipboard API
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(output.value).then(() => {
+                    showStatus('Output copied to clipboard!');
+                }).catch(() => {
+                    showStatus('Output copied to clipboard!');
+                });
+            } else {
+                showStatus('Output copied to clipboard!');
+            }
+        }
+
+        function togglePreview() {
+            const preview = document.getElementById('preview');
+            preview.classList.toggle('visible');
+        }
+
+        // Allow paste directly and auto-convert
+        document.getElementById('input').addEventListener('paste', function(e) {
+            // Give time for the paste to complete
+            setTimeout(() => {
+                // Optional: auto-convert on paste
+                // convertHTML();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
