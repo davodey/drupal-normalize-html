@@ -369,9 +369,60 @@
                 cleanedHtml = cleanedHtml.replace(/<!--[\s\S]*?-->/g, '');
             }
 
+            // Preserve original src and href attributes before DOMParser modifies them
+            // DOMParser can resolve relative URLs against the current page, breaking absolute paths
+            const srcMap = new Map();
+            const hrefMap = new Map();
+            let srcCounter = 0;
+            let hrefCounter = 0;
+
+            // Preserve img src attributes
+            cleanedHtml = cleanedHtml.replace(/<img([^>]*)\ssrc\s*=\s*(["'])([^"']*)\2/gi, (match, before, quote, src) => {
+                const placeholder = `__SRC_PLACEHOLDER_${srcCounter}__`;
+                srcMap.set(placeholder, src);
+                srcCounter++;
+                return `<img${before} data-original-src=${quote}${placeholder}${quote} src=${quote}${placeholder}${quote}`;
+            });
+
+            // Preserve a href attributes
+            cleanedHtml = cleanedHtml.replace(/<a([^>]*)\shref\s*=\s*(["'])([^"']*)\2/gi, (match, before, quote, href) => {
+                const placeholder = `__HREF_PLACEHOLDER_${hrefCounter}__`;
+                hrefMap.set(placeholder, href);
+                hrefCounter++;
+                return `<a${before} data-original-href=${quote}${placeholder}${quote} href=${quote}${placeholder}${quote}`;
+            });
+
+            // Preserve background image URLs in style attributes
+            cleanedHtml = cleanedHtml.replace(/url\s*\(\s*(["']?)([^)]+)\1\s*\)/gi, (match, quote, url) => {
+                const placeholder = `__URL_PLACEHOLDER_${srcCounter}__`;
+                srcMap.set(placeholder, url);
+                srcCounter++;
+                return `url(${quote}${placeholder}${quote})`;
+            });
+
             // Wrap in a container for parsing
             const doc = parser.parseFromString('<div id="__wrapper__">' + cleanedHtml + '</div>', 'text/html');
             const wrapper = doc.getElementById('__wrapper__');
+
+            // Restore original src attributes
+            wrapper.querySelectorAll('[data-original-src]').forEach(el => {
+                const placeholder = el.getAttribute('data-original-src');
+                const originalSrc = srcMap.get(placeholder);
+                if (originalSrc) {
+                    el.setAttribute('src', originalSrc);
+                }
+                el.removeAttribute('data-original-src');
+            });
+
+            // Restore original href attributes
+            wrapper.querySelectorAll('[data-original-href]').forEach(el => {
+                const placeholder = el.getAttribute('data-original-href');
+                const originalHref = hrefMap.get(placeholder);
+                if (originalHref) {
+                    el.setAttribute('href', originalHref);
+                }
+                el.removeAttribute('data-original-href');
+            });
 
             // Apply transformations
             if (options.inlineStyles) {
@@ -396,6 +447,11 @@
 
             // Get the processed HTML
             let result = wrapper.innerHTML;
+
+            // Restore URL placeholders in style attributes (for background-image, etc.)
+            srcMap.forEach((originalUrl, placeholder) => {
+                result = result.split(placeholder).join(originalUrl);
+            });
 
             // Normalize whitespace if option is enabled
             if (options.normalizeWhitespace) {
