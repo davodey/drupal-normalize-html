@@ -237,7 +237,10 @@
             <li>Problematic attributes cleaned</li>
             <li>Scripts and comments removed</li>
             <li>Link security attributes added</li>
-            <li>Empty tags preserved (anchor links, etc.)</li>
+            <li>Empty tags preserved (anchors, icons)</li>
+            <li>Font Awesome / icon elements protected</li>
+            <li>MS Word / Office junk removed</li>
+            <li>Iframes fixed with proper attributes</li>
         </ul>
     </div>
 
@@ -308,6 +311,9 @@
             // Remove scripts
             cleanedHtml = cleanedHtml.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
 
+            // Clean MS Word / Office junk
+            cleanedHtml = cleanMSWordJunk(cleanedHtml);
+
             // Remove comments
             cleanedHtml = cleanedHtml.replace(/<!--[\s\S]*?-->/g, '');
 
@@ -374,6 +380,7 @@
             fixListStructure(wrapper);
             fixLinks(wrapper);
             fixEmptyTags(wrapper);
+            fixIframes(wrapper);
 
             // Get the processed HTML
             let result = wrapper.innerHTML;
@@ -727,18 +734,100 @@
         }
 
         function fixEmptyTags(element) {
-            // Drupal strips empty tags, including anchor links with IDs
-            // Add &nbsp; to preserve them
-            const tagsToFix = ['a', 'span', 'div', 'p', 'td', 'th', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+            // Drupal/CKEditor strips empty tags, including:
+            // - Anchor links with IDs for navigation
+            // - Font Awesome icons (<i class="fa-...">)
+            // - Icon spans (<span class="icon">)
+            // Add &nbsp; to preserve them (or a zero-width space for icons)
+            const tagsToFix = ['a', 'span', 'div', 'p', 'td', 'th', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'i', 'em', 'strong', 'b'];
 
             tagsToFix.forEach(tagName => {
                 element.querySelectorAll(tagName).forEach(el => {
                     // Check if element is empty (no text content and no child elements)
                     if (el.innerHTML.trim() === '') {
-                        el.innerHTML = '&nbsp;';
+                        // For icon elements (i, span with class), use zero-width space to not affect layout
+                        const hasIconClass = el.className && (
+                            el.className.includes('fa-') ||
+                            el.className.includes('icon') ||
+                            el.className.includes('glyphicon')
+                        );
+                        el.innerHTML = hasIconClass ? '&#8203;' : '&nbsp;';
                     }
                 });
             });
+        }
+
+        function fixIframes(element) {
+            // Fix iframes - ensure they have proper attributes for Drupal
+            // CKEditor 4.21+ adds restrictive sandbox by default
+            element.querySelectorAll('iframe').forEach(iframe => {
+                // Ensure sandbox allows necessary permissions if present
+                if (iframe.hasAttribute('sandbox')) {
+                    const sandbox = iframe.getAttribute('sandbox');
+                    // If sandbox is empty or too restrictive, add common permissions
+                    if (!sandbox || sandbox === '') {
+                        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+                    }
+                }
+
+                // Ensure title for accessibility
+                if (!iframe.hasAttribute('title')) {
+                    const src = iframe.getAttribute('src') || '';
+                    if (src.includes('youtube')) {
+                        iframe.setAttribute('title', 'YouTube video');
+                    } else if (src.includes('vimeo')) {
+                        iframe.setAttribute('title', 'Vimeo video');
+                    } else {
+                        iframe.setAttribute('title', 'Embedded content');
+                    }
+                }
+
+                // Ensure loading attribute for performance
+                if (!iframe.hasAttribute('loading')) {
+                    iframe.setAttribute('loading', 'lazy');
+                }
+            });
+        }
+
+        function cleanMSWordJunk(html) {
+            // Remove MS Word / Office specific markup that causes issues
+            // This runs before DOM parsing to catch everything
+
+            // Remove Word XML namespaces and tags
+            html = html.replace(/<o:p[^>]*>[\s\S]*?<\/o:p>/gi, '');
+            html = html.replace(/<w:[^>]*>[\s\S]*?<\/w:[^>]*>/gi, '');
+            html = html.replace(/<m:[^>]*>[\s\S]*?<\/m:[^>]*>/gi, '');
+            html = html.replace(/<st1:[^>]*>[\s\S]*?<\/st1:[^>]*>/gi, '');
+
+            // Remove Word-specific classes
+            html = html.replace(/class="?Mso[a-zA-Z]+"?/gi, '');
+
+            // Remove Word-specific styles
+            html = html.replace(/mso-[^;:"']+:?[^;:"']*/gi, '');
+
+            // Remove empty style attributes left behind
+            html = html.replace(/style="\s*"/gi, '');
+            html = html.replace(/style='\\s*'/gi, '');
+
+            // Remove Word conditional comments
+            html = html.replace(/<!--\[if[^\]]*\]>[\s\S]*?<!\[endif\]-->/gi, '');
+            html = html.replace(/<!--\[if[^\]]*\]>[\s\S]*?-->/gi, '');
+
+            // Remove Word smart tags
+            html = html.replace(/<\/?(st1|o|w|m):[^>]*>/gi, '');
+
+            // Clean up excessive &nbsp; sequences (Word loves these)
+            html = html.replace(/(&nbsp;){3,}/g, '&nbsp;&nbsp;');
+
+            // Remove zero-width spaces that Word inserts
+            html = html.replace(/\u200B/g, '');
+            html = html.replace(/&#8203;/g, '');
+
+            // Remove Word's font tags with specific faces
+            html = html.replace(/<font[^>]*face="Times New Roman"[^>]*>([\s\S]*?)<\/font>/gi, '$1');
+            html = html.replace(/<font[^>]*face="Calibri"[^>]*>([\s\S]*?)<\/font>/gi, '$1');
+
+            return html;
         }
 
         function prettyPrintHTML(html) {
