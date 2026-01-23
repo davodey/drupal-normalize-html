@@ -445,11 +445,12 @@
             background: rgba(139, 92, 246, 0.03);
             border-right: 1px solid var(--border-color);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
+            font-size: 13px;
             color: var(--text-muted);
             text-align: right;
             user-select: none;
             overflow: hidden;
+            z-index: 2;
         }
 
         .line-numbers span {
@@ -458,18 +459,40 @@
             line-height: 1.7;
         }
 
+        /* Syntax highlight layer */
+        .code-highlight {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 20px 20px 20px 62px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+            color: var(--text-secondary);
+        }
+
         textarea {
+            position: relative;
             width: 100%;
             height: 400px;
             padding: 20px 20px 20px 62px;
             background: transparent;
             border: none;
-            color: var(--text-primary);
+            color: transparent;
+            caret-color: var(--accent-4);
             font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
             line-height: 1.7;
             resize: none;
             scrollbar-width: thin;
+            z-index: 3;
         }
 
         textarea::placeholder {
@@ -480,9 +503,22 @@
             outline: none;
         }
 
-        #output {
+        /* Show placeholder when empty */
+        .editor-wrapper:has(textarea:placeholder-shown) .code-highlight {
+            display: none;
+        }
+
+        #output-wrapper {
             background: rgba(139, 92, 246, 0.02);
         }
+
+        /* Syntax highlighting colors */
+        .hl-tag { color: #c4b5fd; }
+        .hl-attr { color: #f0abfc; }
+        .hl-string { color: #67e8f9; }
+        .hl-comment { color: #6b5b8a; font-style: italic; }
+        .hl-doctype { color: #a78bfa; }
+        .hl-entity { color: #fbbf24; }
 
         /* Preview */
         .preview-container {
@@ -681,9 +717,10 @@
                     </div>
                 </div>
                 <div class="panel-body">
-                    <div class="editor-wrapper">
+                    <div class="editor-wrapper" id="input-wrapper">
                         <div class="line-numbers" id="input-lines"></div>
-                        <textarea id="input" placeholder="Paste your HTML here..." oninput="updateLineNumbers('input')" onscroll="syncScroll('input')"></textarea>
+                        <div class="code-highlight" id="input-highlight"></div>
+                        <textarea id="input" placeholder="Paste your HTML here..." oninput="handleInput('input')" onscroll="syncScroll('input')"></textarea>
                     </div>
                 </div>
             </div>
@@ -699,9 +736,10 @@
                     </button>
                 </div>
                 <div class="panel-body">
-                    <div class="editor-wrapper">
+                    <div class="editor-wrapper" id="output-wrapper">
                         <div class="line-numbers" id="output-lines"></div>
-                        <textarea id="output" readonly placeholder="Converted HTML will appear here..." oninput="updateLineNumbers('output')" onscroll="syncScroll('output')"></textarea>
+                        <div class="code-highlight" id="output-highlight"></div>
+                        <textarea id="output" readonly placeholder="Converted HTML will appear here..." onscroll="syncScroll('output')"></textarea>
                     </div>
                 </div>
                 <div class="preview-container">
@@ -726,6 +764,68 @@
     </div>
 
     <script>
+        // Syntax highlighting for HTML
+        function highlightHTML(code) {
+            // Escape HTML entities first
+            let escaped = code
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            // Comments
+            escaped = escaped.replace(
+                /(&lt;!--[\s\S]*?--&gt;)/g,
+                '<span class="hl-comment">$1</span>'
+            );
+
+            // DOCTYPE
+            escaped = escaped.replace(
+                /(&lt;!DOCTYPE[^&]*&gt;)/gi,
+                '<span class="hl-doctype">$1</span>'
+            );
+
+            // Tags with attributes
+            escaped = escaped.replace(
+                /(&lt;\/?)([\w-]+)((?:\s+[\w-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s&]+))?)*\s*\/?)(&gt;)/g,
+                function(match, open, tag, attrs, close) {
+                    let result = '<span class="hl-tag">' + open + tag + '</span>';
+                    if (attrs) {
+                        // Highlight attributes and values
+                        result += attrs.replace(
+                            /([\w-]+)(\s*=\s*)("[^"]*"|'[^']*')/g,
+                            '<span class="hl-attr">$1</span>$2<span class="hl-string">$3</span>'
+                        ).replace(
+                            /([\w-]+)(\s*=\s*)([^\s&"']+)/g,
+                            '<span class="hl-attr">$1</span>$2<span class="hl-string">$3</span>'
+                        );
+                    }
+                    result += '<span class="hl-tag">' + close + '</span>';
+                    return result;
+                }
+            );
+
+            // HTML entities
+            escaped = escaped.replace(
+                /(&amp;[\w#]+;)/g,
+                '<span class="hl-entity">$1</span>'
+            );
+
+            return escaped;
+        }
+
+        function updateHighlight(id) {
+            const textarea = document.getElementById(id);
+            const highlight = document.getElementById(id + '-highlight');
+            if (highlight) {
+                highlight.innerHTML = highlightHTML(textarea.value) + '\n';
+            }
+        }
+
+        function handleInput(id) {
+            updateLineNumbers(id);
+            updateHighlight(id);
+        }
+
         // Line numbers
         function updateLineNumbers(id) {
             const textarea = document.getElementById(id);
@@ -741,12 +841,16 @@
         function syncScroll(id) {
             const textarea = document.getElementById(id);
             const lineNumbers = document.getElementById(id + '-lines');
+            const highlight = document.getElementById(id + '-highlight');
             lineNumbers.scrollTop = textarea.scrollTop;
+            if (highlight) highlight.scrollTop = textarea.scrollTop;
         }
 
-        // Initialize line numbers
+        // Initialize line numbers and highlighting
         updateLineNumbers('input');
         updateLineNumbers('output');
+        updateHighlight('input');
+        updateHighlight('output');
 
         function showStatus(message, isError = false) {
             const status = document.getElementById('status');
@@ -769,6 +873,7 @@
                 document.getElementById('output').value = output;
                 document.getElementById('preview').innerHTML = output;
                 updateLineNumbers('output');
+                updateHighlight('output');
                 showStatus('HTML converted successfully!');
             } catch (e) {
                 showStatus('Error: ' + e.message, true);
@@ -790,6 +895,7 @@
                 document.getElementById('preview').innerHTML = normalized;
                 document.getElementById('protected-info').classList.add('visible');
                 updateLineNumbers('output');
+                updateHighlight('output');
                 showStatus('Protected HTML created!');
             } catch (e) {
                 showStatus('Error: ' + e.message, true);
@@ -1060,6 +1166,8 @@
             document.getElementById('protected-info').classList.remove('visible');
             updateLineNumbers('input');
             updateLineNumbers('output');
+            updateHighlight('input');
+            updateHighlight('output');
         }
 
         function copyOutput() {
