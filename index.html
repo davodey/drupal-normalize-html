@@ -149,44 +149,41 @@
             font-weight: 500;
         }
 
-        /* Feature pills */
+        /* Features list - status indicators */
+        .features-section {
+            max-width: 700px;
+            margin: 28px auto 36px;
+            text-align: center;
+        }
+
+        .features-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
         .features-row {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 10px;
-            margin: 28px 0 36px;
+            gap: 8px 16px;
         }
 
-        .feature-pill {
+        .feature-item {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 10px 16px;
-            background: rgba(139, 92, 246, 0.08);
-            border: 1px solid rgba(139, 92, 246, 0.2);
-            border-radius: 50px;
             font-size: 13px;
             font-weight: 500;
             color: var(--text-secondary);
-            transition: all 0.3s ease;
-            cursor: default;
         }
 
-        .feature-pill:hover {
-            background: rgba(139, 92, 246, 0.15);
-            border-color: rgba(139, 92, 246, 0.4);
-            color: var(--text-primary);
-            transform: translateY(-2px);
-            box-shadow: var(--glow-sm);
-        }
-
-        .feature-pill .dot {
-            width: 6px;
-            height: 6px;
-            background: var(--success);
-            border-radius: 50%;
-            box-shadow: 0 0 8px var(--success);
+        .feature-item .material-symbols-outlined {
+            font-size: 16px;
+            color: var(--success);
         }
 
         /* Action buttons */
@@ -612,9 +609,9 @@
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
 
-        .icon-sm { font-size: 18px; }
-        .icon-md { font-size: 20px; }
-        .icon-lg { font-size: 28px; }
+        .icon-sm { font-size: 20px; }
+        .icon-md { font-size: 24px; }
+        .icon-lg { font-size: 32px; }
 
         /* Responsive */
         @media (max-width: 768px) {
@@ -639,15 +636,18 @@
             <p class="tagline">Transform HTML for Drupal CKEditor — instantly and reliably</p>
         </header>
 
-        <div class="features-row">
-            <span class="feature-pill"><span class="dot"></span> Inline Styles</span>
-            <span class="feature-pill"><span class="dot"></span> URL Preservation</span>
-            <span class="feature-pill"><span class="dot"></span> Table Fixes</span>
-            <span class="feature-pill"><span class="dot"></span> List Structure</span>
-            <span class="feature-pill"><span class="dot"></span> Icon Protection</span>
-            <span class="feature-pill"><span class="dot"></span> Word Cleanup</span>
-            <span class="feature-pill"><span class="dot"></span> Iframe Support</span>
-            <span class="feature-pill"><span class="dot"></span> Empty Tags</span>
+        <div class="features-section">
+            <div class="features-label">Automatically fixes</div>
+            <div class="features-row">
+                <span class="feature-item"><span class="material-symbols-outlined">check_circle</span> Inline Styles</span>
+                <span class="feature-item"><span class="material-symbols-outlined">check_circle</span> URL Preservation</span>
+                <span class="feature-item"><span class="material-symbols-outlined">check_circle</span> Table Fixes</span>
+                <span class="feature-item"><span class="material-symbols-outlined">check_circle</span> List Structure</span>
+                <span class="feature-item"><span class="material-symbols-outlined">check_circle</span> Icon Protection</span>
+                <span class="feature-item"><span class="material-symbols-outlined">check_circle</span> Word Cleanup</span>
+                <span class="feature-item"><span class="material-symbols-outlined">check_circle</span> Iframe Support</span>
+                <span class="feature-item"><span class="material-symbols-outlined">check_circle</span> Empty Tags</span>
+            </div>
         </div>
 
         <div class="action-bar">
