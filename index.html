@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-primary: #030014;
@@ -594,6 +595,27 @@
             background: rgba(139, 92, 246, 0.5);
         }
 
+        /* Material Symbols */
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-smoothing: antialiased;
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .icon-sm { font-size: 18px; }
+        .icon-md { font-size: 20px; }
+        .icon-lg { font-size: 28px; }
+
         /* Responsive */
         @media (max-width: 768px) {
             .logo h1 { font-size: 28px; }
@@ -611,7 +633,7 @@
     <div class="app-container">
         <header class="header">
             <div class="logo">
-                <div class="logo-icon">⚡</div>
+                <div class="logo-icon"><span class="material-symbols-outlined icon-lg">bolt</span></div>
                 <h1>HTML Normalizer</h1>
             </div>
             <p class="tagline">Transform HTML for Drupal CKEditor — instantly and reliably</p>
@@ -630,20 +652,20 @@
 
         <div class="action-bar">
             <button class="btn btn-primary" onclick="convertHTML()">
-                ⚡ Convert HTML
+                <span class="material-symbols-outlined icon-md">bolt</span> Convert HTML
             </button>
             <button class="btn btn-protected" onclick="convertProtected()">
-                🛡️ Protected Mode
+                <span class="material-symbols-outlined icon-md">shield</span> Protected Mode
             </button>
             <button class="btn btn-secondary" onclick="clearAll()">
-                ✕ Clear
+                <span class="material-symbols-outlined icon-md">close</span> Clear
             </button>
         </div>
 
         <div id="status" class="status"></div>
 
         <div id="protected-info" class="protected-info">
-            <h4>🛡️ Protected Mode Active</h4>
+            <h4><span class="material-symbols-outlined icon-sm" style="vertical-align: middle; margin-right: 6px;">shield</span>Protected Mode Active</h4>
             <p>Your HTML is base64-encoded and will survive ANY CKEditor sanitization. Add this decoder script to your Drupal theme once:</p>
             <pre><code>document.querySelectorAll('[data-protected-html]').forEach(el => {
   el.innerHTML = atob(el.dataset.protectedHtml);
@@ -654,7 +676,7 @@
             <div class="panel">
                 <div class="panel-header">
                     <div class="panel-title">
-                        <div class="panel-title-icon">📝</div>
+                        <div class="panel-title-icon"><span class="material-symbols-outlined icon-sm">code</span></div>
                         <span class="panel-title-text">Input</span>
                     </div>
                 </div>
@@ -669,11 +691,11 @@
             <div class="panel">
                 <div class="panel-header">
                     <div class="panel-title">
-                        <div class="panel-title-icon">✨</div>
+                        <div class="panel-title-icon"><span class="material-symbols-outlined icon-sm">auto_awesome</span></div>
                         <span class="panel-title-text">Output</span>
                     </div>
                     <button class="btn btn-copy" onclick="copyOutput()">
-                        📋 Copy
+                        <span class="material-symbols-outlined icon-sm">content_copy</span> Copy
                     </button>
                 </div>
                 <div class="panel-body">
@@ -685,10 +707,10 @@
                 <div class="preview-container">
                     <div class="preview-header" onclick="togglePreview()">
                         <div class="preview-header-left">
-                            <span>👁️</span>
+                            <span class="material-symbols-outlined icon-sm">visibility</span>
                             <span>Live Preview</span>
                         </div>
-                        <span class="preview-toggle-icon" id="preview-icon">▼</span>
+                        <span class="material-symbols-outlined icon-sm preview-toggle-icon" id="preview-icon">expand_more</span>
                     </div>
                     <div id="preview" class="preview-area"></div>
                 </div>
@@ -698,7 +720,7 @@
         <footer class="footer">
             <p>Built for Drupal developers who are tired of CKEditor breaking their HTML</p>
             <div class="footer-brand">
-                <span>⚡</span> HTML Normalizer
+                <span class="material-symbols-outlined icon-sm">bolt</span> HTML Normalizer
             </div>
         </footer>
     </div>
@@ -747,7 +769,7 @@
                 document.getElementById('output').value = output;
                 document.getElementById('preview').innerHTML = output;
                 updateLineNumbers('output');
-                showStatus('✓ HTML converted successfully!');
+                showStatus('HTML converted successfully!');
             } catch (e) {
                 showStatus('Error: ' + e.message, true);
             }
@@ -768,7 +790,7 @@
                 document.getElementById('preview').innerHTML = normalized;
                 document.getElementById('protected-info').classList.add('visible');
                 updateLineNumbers('output');
-                showStatus('🛡️ Protected HTML created!');
+                showStatus('Protected HTML created!');
             } catch (e) {
                 showStatus('Error: ' + e.message, true);
             }
@@ -1043,7 +1065,7 @@
         function copyOutput() {
             const o = document.getElementById('output');
             if (!o.value) { showStatus('Nothing to copy yet!', true); return; }
-            navigator.clipboard.writeText(o.value).then(() => showStatus('📋 Copied to clipboard!')).catch(() => { o.select(); document.execCommand('copy'); showStatus('📋 Copied!'); });
+            navigator.clipboard.writeText(o.value).then(() => showStatus('Copied to clipboard!')).catch(() => { o.select(); document.execCommand('copy'); showStatus('Copied!'); });
         }
 
         function togglePreview() {
