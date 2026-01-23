@@ -237,6 +237,7 @@
             <li>Problematic attributes cleaned</li>
             <li>Scripts and comments removed</li>
             <li>Link security attributes added</li>
+            <li>Empty tags preserved (anchor links, etc.)</li>
         </ul>
     </div>
 
@@ -372,6 +373,7 @@
             fixTableStructure(wrapper);
             fixListStructure(wrapper);
             fixLinks(wrapper);
+            fixEmptyTags(wrapper);
 
             // Get the processed HTML
             let result = wrapper.innerHTML;
@@ -719,6 +721,21 @@
                         if (!existingStyle.includes(attr)) {
                             img.setAttribute('style', existingStyle + `; ${attr}: ${value.includes('%') || value.includes('px') ? value : value + 'px'}`);
                         }
+                    }
+                });
+            });
+        }
+
+        function fixEmptyTags(element) {
+            // Drupal strips empty tags, including anchor links with IDs
+            // Add &nbsp; to preserve them
+            const tagsToFix = ['a', 'span', 'div', 'p', 'td', 'th', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+
+            tagsToFix.forEach(tagName => {
+                element.querySelectorAll(tagName).forEach(el => {
+                    // Check if element is empty (no text content and no child elements)
+                    if (el.innerHTML.trim() === '') {
+                        el.innerHTML = '&nbsp;';
                     }
                 });
             });
