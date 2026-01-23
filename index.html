@@ -260,6 +260,10 @@
                 <label for="opt-fix-tables">Fix table structure</label>
             </div>
             <div class="option-item">
+                <input type="checkbox" id="opt-fix-lists" checked>
+                <label for="opt-fix-lists">Wrap orphaned list items (li, dt, dd)</label>
+            </div>
+            <div class="option-item">
                 <input type="checkbox" id="opt-convert-deprecated" checked>
                 <label for="opt-convert-deprecated">Convert deprecated tags</label>
             </div>
@@ -310,6 +314,7 @@
                 removeScripts: document.getElementById('opt-remove-scripts').checked,
                 removeComments: document.getElementById('opt-remove-comments').checked,
                 fixTables: document.getElementById('opt-fix-tables').checked,
+                fixLists: document.getElementById('opt-fix-lists').checked,
                 convertDeprecated: document.getElementById('opt-convert-deprecated').checked,
                 cleanAttributes: document.getElementById('opt-clean-attributes').checked,
                 fixLinks: document.getElementById('opt-fix-links').checked,
@@ -439,6 +444,10 @@
 
             if (options.fixTables) {
                 fixTableStructure(wrapper);
+            }
+
+            if (options.fixLists) {
+                fixListStructure(wrapper);
             }
 
             if (options.fixLinks) {
@@ -721,6 +730,71 @@
                             }
                         }
                     });
+                });
+            });
+        }
+
+        function fixListStructure(element) {
+            // Find all li, dt, dd elements that are not inside their proper parent
+            // li should be inside ul or ol
+            // dt and dd should be inside dl
+
+            // Process li elements
+            element.querySelectorAll('li').forEach(li => {
+                const parent = li.parentElement;
+                if (parent && parent.tagName !== 'UL' && parent.tagName !== 'OL') {
+                    // This li is orphaned - wrap it in a ul
+                    const ul = document.createElement('ul');
+                    li.parentNode.insertBefore(ul, li);
+                    ul.appendChild(li);
+                }
+            });
+
+            // Process dt elements
+            element.querySelectorAll('dt').forEach(dt => {
+                const parent = dt.parentElement;
+                if (parent && parent.tagName !== 'DL') {
+                    // This dt is orphaned - wrap it in a dl
+                    const dl = document.createElement('dl');
+                    dt.parentNode.insertBefore(dl, dt);
+                    dl.appendChild(dt);
+
+                    // Also grab any immediately following dd elements
+                    let next = dl.nextElementSibling;
+                    while (next && next.tagName === 'DD') {
+                        const toMove = next;
+                        next = next.nextElementSibling;
+                        dl.appendChild(toMove);
+                    }
+                }
+            });
+
+            // Process any remaining orphaned dd elements
+            element.querySelectorAll('dd').forEach(dd => {
+                const parent = dd.parentElement;
+                if (parent && parent.tagName !== 'DL') {
+                    // This dd is orphaned - wrap it in a dl
+                    const dl = document.createElement('dl');
+                    dd.parentNode.insertBefore(dl, dd);
+                    dl.appendChild(dd);
+                }
+            });
+
+            // Consolidate adjacent ul/ol elements that were created from consecutive li elements
+            ['ul', 'ol', 'dl'].forEach(listTag => {
+                const lists = element.querySelectorAll(listTag);
+                lists.forEach(list => {
+                    // Check if next sibling is also the same type of list
+                    let next = list.nextElementSibling;
+                    while (next && next.tagName === list.tagName) {
+                        // Move all children to the first list
+                        while (next.firstChild) {
+                            list.appendChild(next.firstChild);
+                        }
+                        const toRemove = next;
+                        next = next.nextElementSibling;
+                        toRemove.remove();
+                    }
                 });
             });
         }
