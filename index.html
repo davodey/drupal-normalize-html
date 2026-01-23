@@ -3,34 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drupal HTML Normalizer</title>
+    <title>HTML Normalizer — Drupal CKEditor Tool</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #0a0a0f;
-            --bg-secondary: #12121a;
-            --bg-card: #1a1a24;
-            --bg-card-hover: #22222e;
-            --border-color: #2a2a3a;
+            --bg-primary: #030014;
+            --bg-secondary: #0f0a1f;
+            --bg-card: rgba(15, 10, 35, 0.8);
+            --bg-card-solid: #110d20;
+            --border-color: rgba(139, 92, 246, 0.2);
+            --border-glow: rgba(139, 92, 246, 0.5);
             --text-primary: #ffffff;
-            --text-secondary: #a0a0b0;
-            --text-muted: #606070;
-            --accent-primary: #6366f1;
-            --accent-secondary: #8b5cf6;
-            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            --text-secondary: #b4a5d0;
+            --text-muted: #6b5b8a;
+            --accent-1: #8b5cf6;
+            --accent-2: #a855f7;
+            --accent-3: #d946ef;
+            --accent-4: #06b6d4;
             --success: #10b981;
-            --success-bg: rgba(16, 185, 129, 0.1);
-            --error: #ef4444;
-            --error-bg: rgba(239, 68, 68, 0.1);
-            --warning: #f59e0b;
-            --glow: 0 0 20px rgba(99, 102, 241, 0.3);
-            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 16px;
-            --radius-xl: 24px;
+            --error: #f43f5e;
+            --gradient-main: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --gradient-btn: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #d946ef 100%);
+            --gradient-card: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(217, 70, 239, 0.05) 100%);
+            --glow-sm: 0 0 15px rgba(139, 92, 246, 0.3);
+            --glow-md: 0 0 30px rgba(139, 92, 246, 0.4);
+            --glow-lg: 0 0 60px rgba(139, 92, 246, 0.3);
         }
 
         * {
@@ -39,66 +38,105 @@
             padding: 0;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
             line-height: 1.6;
+            overflow-x: hidden;
         }
 
         /* Animated background */
-        .bg-pattern {
+        .bg-grid {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background:
-                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 40% 40%, rgba(168, 85, 247, 0.05) 0%, transparent 40%);
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
             pointer-events: none;
-            z-index: 0;
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139, 92, 246, 0.3), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 50%, rgba(217, 70, 239, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 0% 50%, rgba(6, 182, 212, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            opacity: 0.02;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            pointer-events: none;
         }
 
         .app-container {
             position: relative;
             z-index: 1;
-            max-width: 1600px;
+            max-width: 1500px;
             margin: 0 auto;
-            padding: 24px;
+            padding: 32px 24px;
         }
 
         /* Header */
         .header {
             text-align: center;
-            margin-bottom: 32px;
+            margin-bottom: 40px;
         }
 
         .logo {
             display: inline-flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 8px;
+            gap: 16px;
+            margin-bottom: 16px;
         }
 
         .logo-icon {
-            width: 48px;
-            height: 48px;
-            background: var(--accent-gradient);
-            border-radius: var(--radius-md);
+            position: relative;
+            width: 64px;
+            height: 64px;
+            background: var(--gradient-btn);
+            border-radius: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
-            box-shadow: var(--glow);
+            font-size: 32px;
+            box-shadow: var(--glow-md);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: var(--gradient-btn);
+            border-radius: 22px;
+            z-index: -1;
+            filter: blur(15px);
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
         }
 
         .logo h1 {
-            font-size: 28px;
-            font-weight: 700;
-            background: var(--accent-gradient);
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff 0%, #e0d4ff 50%, #c4b5fd 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -106,255 +144,334 @@
 
         .tagline {
             color: var(--text-secondary);
-            font-size: 16px;
+            font-size: 17px;
+            font-weight: 500;
         }
 
-        /* Feature badges */
-        .features-grid {
+        /* Feature pills */
+        .features-row {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 8px;
-            margin: 24px 0;
+            gap: 10px;
+            margin: 28px 0 36px;
         }
 
-        .feature-badge {
+        .feature-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 8px 14px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 100px;
+            padding: 10px 16px;
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 50px;
             font-size: 13px;
+            font-weight: 500;
             color: var(--text-secondary);
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
+            cursor: default;
         }
 
-        .feature-badge:hover {
-            background: var(--bg-card-hover);
-            border-color: var(--accent-primary);
+        .feature-pill:hover {
+            background: rgba(139, 92, 246, 0.15);
+            border-color: rgba(139, 92, 246, 0.4);
             color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--glow-sm);
         }
 
-        .feature-badge .check {
-            color: var(--success);
-            font-weight: 600;
+        .feature-pill .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
         }
 
         /* Action buttons */
         .action-bar {
             display: flex;
             justify-content: center;
-            gap: 12px;
-            margin: 32px 0;
+            gap: 16px;
+            margin-bottom: 36px;
             flex-wrap: wrap;
         }
 
         .btn {
+            position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 14px 28px;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 32px;
             border: none;
-            border-radius: var(--radius-md);
+            border-radius: 14px;
             font-family: inherit;
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
+            overflow: hidden;
         }
 
         .btn-primary {
-            background: var(--accent-gradient);
+            background: var(--gradient-btn);
             color: white;
-            box-shadow: var(--glow);
+            box-shadow: var(--glow-md);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
         }
 
         .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 50px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn-primary:hover::before {
+            opacity: 1;
         }
 
         .btn-secondary {
-            background: var(--bg-card);
+            background: rgba(139, 92, 246, 0.1);
             color: var(--text-primary);
-            border: 1px solid var(--border-color);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            backdrop-filter: blur(10px);
         }
 
         .btn-secondary:hover {
-            background: var(--bg-card-hover);
-            border-color: var(--accent-primary);
+            background: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.5);
+            transform: translateY(-2px);
         }
 
         .btn-protected {
-            background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+            background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
             color: white;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
         }
 
         .btn-protected:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 50px rgba(6, 182, 212, 0.5);
         }
 
-        .btn-success {
-            background: var(--success);
+        .btn-copy {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
             color: white;
-        }
-
-        .btn-success:hover {
-            background: #0ea572;
-            transform: translateY(-2px);
-        }
-
-        .btn-sm {
-            padding: 10px 18px;
+            padding: 12px 20px;
             font-size: 13px;
         }
 
-        /* Status message */
-        .status {
-            max-width: 600px;
-            margin: 0 auto 24px;
-            padding: 16px 20px;
-            border-radius: var(--radius-md);
-            text-align: center;
-            font-weight: 500;
-            display: none;
-            animation: slideDown 0.3s ease;
+        .btn-copy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
         }
 
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* Status */
+        .status {
+            max-width: 500px;
+            margin: 0 auto 28px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            display: none;
+            animation: statusPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes statusPop {
+            from { opacity: 0; transform: scale(0.9) translateY(-10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
         }
 
         .status.success {
             display: block;
-            background: var(--success-bg);
-            border: 1px solid var(--success);
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
             color: var(--success);
         }
 
         .status.error {
             display: block;
-            background: var(--error-bg);
-            border: 1px solid var(--error);
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.4);
             color: var(--error);
         }
 
-        /* Protected mode info */
+        /* Protected info */
         .protected-info {
             max-width: 700px;
-            margin: 0 auto 24px;
-            padding: 20px;
-            background: rgba(139, 92, 246, 0.1);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            border-radius: var(--radius-md);
+            margin: 0 auto 28px;
+            padding: 24px;
+            background: rgba(6, 182, 212, 0.08);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 16px;
             display: none;
+            backdrop-filter: blur(10px);
         }
 
         .protected-info.visible {
             display: block;
-            animation: slideDown 0.3s ease;
+            animation: statusPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .protected-info h4 {
-            color: #a855f7;
+            color: var(--accent-4);
             margin-bottom: 12px;
             font-size: 15px;
+            font-weight: 700;
         }
 
         .protected-info p {
             color: var(--text-secondary);
             font-size: 14px;
-            margin-bottom: 12px;
+            margin-bottom: 16px;
         }
 
         .protected-info pre {
-            background: var(--bg-primary);
-            padding: 16px;
-            border-radius: var(--radius-sm);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 16px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(6, 182, 212, 0.2);
             overflow-x: auto;
         }
 
         .protected-info code {
             font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
-            color: #a855f7;
+            color: var(--accent-4);
         }
 
-        /* Main editor grid */
+        /* Editor grid */
         .editor-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 24px;
+            gap: 28px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: 1100px) {
             .editor-grid {
                 grid-template-columns: 1fr;
             }
         }
 
-        /* Editor panels */
+        /* Panels */
         .panel {
+            position: relative;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
+            border-radius: 20px;
             overflow: hidden;
-            transition: all 0.2s ease;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gradient-card);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
         }
 
         .panel:hover {
-            border-color: var(--accent-primary);
-            box-shadow: var(--glow);
+            border-color: var(--border-glow);
+            box-shadow: var(--glow-lg);
+        }
+
+        .panel:hover::before {
+            opacity: 1;
         }
 
         .panel-header {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 16px 20px;
+            padding: 18px 24px;
+            background: linear-gradient(180deg, rgba(139, 92, 246, 0.08) 0%, transparent 100%);
             border-bottom: 1px solid var(--border-color);
-            background: var(--bg-secondary);
         }
 
         .panel-title {
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 14px;
-            font-weight: 600;
+            gap: 12px;
+        }
+
+        .panel-title-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(139, 92, 246, 0.15);
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .panel-title-text {
+            font-size: 13px;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 1.5px;
             color: var(--text-secondary);
         }
 
-        .panel-title .icon {
-            font-size: 16px;
-        }
-
-        .panel-actions {
-            display: flex;
-            gap: 8px;
-        }
-
         .panel-body {
-            padding: 0;
+            position: relative;
+        }
+
+        /* Editor styling */
+        .editor-wrapper {
+            position: relative;
+        }
+
+        .line-numbers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50px;
+            height: 100%;
+            padding: 20px 0;
+            background: rgba(139, 92, 246, 0.03);
+            border-right: 1px solid var(--border-color);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: right;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        .line-numbers span {
+            display: block;
+            padding-right: 12px;
+            line-height: 1.7;
         }
 
         textarea {
             width: 100%;
-            height: 450px;
-            padding: 20px;
+            height: 400px;
+            padding: 20px 20px 20px 62px;
             background: transparent;
             border: none;
             color: var(--text-primary);
             font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
             line-height: 1.7;
-            resize: vertical;
+            resize: none;
+            scrollbar-width: thin;
         }
 
         textarea::placeholder {
@@ -366,10 +483,10 @@
         }
 
         #output {
-            background: rgba(99, 102, 241, 0.03);
+            background: rgba(139, 92, 246, 0.02);
         }
 
-        /* Preview area */
+        /* Preview */
         .preview-container {
             border-top: 1px solid var(--border-color);
         }
@@ -378,44 +495,59 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 20px;
-            background: var(--bg-secondary);
+            padding: 14px 24px;
+            background: rgba(139, 92, 246, 0.05);
             cursor: pointer;
-            transition: background 0.2s ease;
+            transition: all 0.3s ease;
         }
 
         .preview-header:hover {
-            background: var(--bg-card-hover);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .preview-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .preview-header span {
             font-size: 13px;
-            font-weight: 500;
+            font-weight: 600;
             color: var(--text-secondary);
         }
 
         .preview-toggle-icon {
-            transition: transform 0.2s ease;
+            font-size: 12px;
+            transition: transform 0.3s ease;
         }
 
         .preview-area {
-            padding: 20px;
-            background: white;
-            color: #333;
-            min-height: 150px;
+            padding: 24px;
+            background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+            color: #1a1a1a;
+            min-height: 120px;
+            max-height: 300px;
+            overflow-y: auto;
             display: none;
         }
 
         .preview-area.visible {
             display: block;
-            animation: slideDown 0.2s ease;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 300px; }
         }
 
         .preview-area:empty::before {
-            content: "Preview will appear here after conversion";
+            content: "Preview will appear here after conversion...";
             color: #999;
             font-style: italic;
             font-family: 'Inter', sans-serif;
+            font-size: 14px;
         }
 
         /* Footer */
@@ -423,51 +555,58 @@
             text-align: center;
             margin-top: 48px;
             padding: 24px;
+        }
+
+        .footer p {
             color: var(--text-muted);
             font-size: 13px;
         }
 
-        .footer a {
-            color: var(--accent-primary);
-            text-decoration: none;
-        }
-
-        .footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* Animations */
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-
-        .processing .logo-icon {
-            animation: pulse 1s ease-in-out infinite;
+        .footer-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-1);
         }
 
         /* Scrollbar */
         ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+            width: 6px;
+            height: 6px;
         }
 
         ::-webkit-scrollbar-track {
-            background: var(--bg-secondary);
+            background: transparent;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 4px;
+            background: rgba(139, 92, 246, 0.3);
+            border-radius: 3px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: var(--text-muted);
+            background: rgba(139, 92, 246, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .logo h1 { font-size: 28px; }
+            .logo-icon { width: 50px; height: 50px; font-size: 24px; }
+            .btn { padding: 14px 24px; font-size: 14px; }
+            textarea { height: 300px; }
         }
     </style>
 </head>
 <body>
-    <div class="bg-pattern"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+    <div class="bg-noise"></div>
 
     <div class="app-container">
         <header class="header">
@@ -478,26 +617,26 @@
             <p class="tagline">Transform HTML for Drupal CKEditor — instantly and reliably</p>
         </header>
 
-        <div class="features-grid">
-            <span class="feature-badge"><span class="check">✓</span> Inline Styles</span>
-            <span class="feature-badge"><span class="check">✓</span> URL Preservation</span>
-            <span class="feature-badge"><span class="check">✓</span> Table Fixes</span>
-            <span class="feature-badge"><span class="check">✓</span> List Structure</span>
-            <span class="feature-badge"><span class="check">✓</span> Icon Protection</span>
-            <span class="feature-badge"><span class="check">✓</span> Word Cleanup</span>
-            <span class="feature-badge"><span class="check">✓</span> Iframe Support</span>
-            <span class="feature-badge"><span class="check">✓</span> Empty Tags</span>
+        <div class="features-row">
+            <span class="feature-pill"><span class="dot"></span> Inline Styles</span>
+            <span class="feature-pill"><span class="dot"></span> URL Preservation</span>
+            <span class="feature-pill"><span class="dot"></span> Table Fixes</span>
+            <span class="feature-pill"><span class="dot"></span> List Structure</span>
+            <span class="feature-pill"><span class="dot"></span> Icon Protection</span>
+            <span class="feature-pill"><span class="dot"></span> Word Cleanup</span>
+            <span class="feature-pill"><span class="dot"></span> Iframe Support</span>
+            <span class="feature-pill"><span class="dot"></span> Empty Tags</span>
         </div>
 
         <div class="action-bar">
             <button class="btn btn-primary" onclick="convertHTML()">
-                <span>⚡</span> Convert HTML
+                ⚡ Convert HTML
             </button>
             <button class="btn btn-protected" onclick="convertProtected()">
-                <span>🛡️</span> Protected Mode
+                🛡️ Protected Mode
             </button>
             <button class="btn btn-secondary" onclick="clearAll()">
-                <span>🗑️</span> Clear
+                ✕ Clear
             </button>
         </div>
 
@@ -505,7 +644,7 @@
 
         <div id="protected-info" class="protected-info">
             <h4>🛡️ Protected Mode Active</h4>
-            <p>This output is base64-encoded and will survive ANY CKEditor sanitization. Add this decoder script to your Drupal theme once:</p>
+            <p>Your HTML is base64-encoded and will survive ANY CKEditor sanitization. Add this decoder script to your Drupal theme once:</p>
             <pre><code>document.querySelectorAll('[data-protected-html]').forEach(el => {
   el.innerHTML = atob(el.dataset.protectedHtml);
 });</code></pre>
@@ -515,34 +654,41 @@
             <div class="panel">
                 <div class="panel-header">
                     <div class="panel-title">
-                        <span class="icon">📥</span>
-                        Input HTML
+                        <div class="panel-title-icon">📝</div>
+                        <span class="panel-title-text">Input</span>
                     </div>
                 </div>
                 <div class="panel-body">
-                    <textarea id="input" placeholder="Paste your HTML here..."></textarea>
+                    <div class="editor-wrapper">
+                        <div class="line-numbers" id="input-lines"></div>
+                        <textarea id="input" placeholder="Paste your HTML here..." oninput="updateLineNumbers('input')" onscroll="syncScroll('input')"></textarea>
+                    </div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-header">
                     <div class="panel-title">
-                        <span class="icon">📤</span>
-                        Drupal-Safe Output
+                        <div class="panel-title-icon">✨</div>
+                        <span class="panel-title-text">Output</span>
                     </div>
-                    <div class="panel-actions">
-                        <button class="btn btn-success btn-sm" onclick="copyOutput()">
-                            📋 Copy
-                        </button>
-                    </div>
+                    <button class="btn btn-copy" onclick="copyOutput()">
+                        📋 Copy
+                    </button>
                 </div>
                 <div class="panel-body">
-                    <textarea id="output" readonly placeholder="Converted HTML will appear here..."></textarea>
+                    <div class="editor-wrapper">
+                        <div class="line-numbers" id="output-lines"></div>
+                        <textarea id="output" readonly placeholder="Converted HTML will appear here..." oninput="updateLineNumbers('output')" onscroll="syncScroll('output')"></textarea>
+                    </div>
                 </div>
                 <div class="preview-container">
                     <div class="preview-header" onclick="togglePreview()">
-                        <span>👁️ Preview</span>
-                        <span class="preview-toggle-icon">▼</span>
+                        <div class="preview-header-left">
+                            <span>👁️</span>
+                            <span>Live Preview</span>
+                        </div>
+                        <span class="preview-toggle-icon" id="preview-icon">▼</span>
                     </div>
                     <div id="preview" class="preview-area"></div>
                 </div>
@@ -551,19 +697,40 @@
 
         <footer class="footer">
             <p>Built for Drupal developers who are tired of CKEditor breaking their HTML</p>
+            <div class="footer-brand">
+                <span>⚡</span> HTML Normalizer
+            </div>
         </footer>
     </div>
 
     <script>
-        // HTML Normalization for Drupal CKEditor
+        // Line numbers
+        function updateLineNumbers(id) {
+            const textarea = document.getElementById(id);
+            const lineNumbers = document.getElementById(id + '-lines');
+            const lines = textarea.value.split('\n').length;
+            let html = '';
+            for (let i = 1; i <= Math.max(lines, 20); i++) {
+                html += '<span>' + i + '</span>';
+            }
+            lineNumbers.innerHTML = html;
+        }
+
+        function syncScroll(id) {
+            const textarea = document.getElementById(id);
+            const lineNumbers = document.getElementById(id + '-lines');
+            lineNumbers.scrollTop = textarea.scrollTop;
+        }
+
+        // Initialize line numbers
+        updateLineNumbers('input');
+        updateLineNumbers('output');
 
         function showStatus(message, isError = false) {
             const status = document.getElementById('status');
             status.textContent = message;
             status.className = 'status ' + (isError ? 'error' : 'success');
-            setTimeout(() => {
-                status.className = 'status';
-            }, 4000);
+            setTimeout(() => { status.className = 'status'; }, 4000);
         }
 
         function convertHTML() {
@@ -579,16 +746,15 @@
                 const output = normalizeHTML(input);
                 document.getElementById('output').value = output;
                 document.getElementById('preview').innerHTML = output;
-                showStatus('✓ HTML converted and ready for Drupal!');
+                updateLineNumbers('output');
+                showStatus('✓ HTML converted successfully!');
             } catch (e) {
                 showStatus('Error: ' + e.message, true);
-                console.error(e);
             }
         }
 
         function convertProtected() {
             const input = document.getElementById('input').value;
-
             if (!input.trim()) {
                 showStatus('Please paste some HTML to convert.', true);
                 return;
@@ -597,17 +763,14 @@
             try {
                 const normalized = normalizeHTML(input);
                 const encoded = btoa(unescape(encodeURIComponent(normalized)));
-                const output = `<div data-protected-html="${encoded}" class="protected-html-container">
-  <noscript>This content requires JavaScript to display.</noscript>
-</div>`;
-
+                const output = `<div data-protected-html="${encoded}" class="protected-html-container">\n  <noscript>This content requires JavaScript to display.</noscript>\n</div>`;
                 document.getElementById('output').value = output;
                 document.getElementById('preview').innerHTML = normalized;
                 document.getElementById('protected-info').classList.add('visible');
+                updateLineNumbers('output');
                 showStatus('🛡️ Protected HTML created!');
             } catch (e) {
                 showStatus('Error: ' + e.message, true);
-                console.error(e);
             }
         }
 
@@ -625,41 +788,36 @@
             let srcCounter = 0;
             let hrefCounter = 0;
 
-            cleanedHtml = cleanedHtml.replace(/<img([^>]*)\ssrc\s*=\s*(["'])([^"']*)\2/gi, (match, before, quote, src) => {
-                const placeholder = `__SRC_PLACEHOLDER_${srcCounter}__`;
-                srcMap.set(placeholder, src);
-                srcCounter++;
-                return `<img${before} data-original-src=${quote}${placeholder}${quote} src=${quote}${placeholder}${quote}`;
+            cleanedHtml = cleanedHtml.replace(/<img([^>]*)\ssrc\s*=\s*(["'])([^"']*)\2/gi, (m, before, q, src) => {
+                const p = `__SRC_${srcCounter++}__`;
+                srcMap.set(p, src);
+                return `<img${before} data-original-src=${q}${p}${q} src=${q}${p}${q}`;
             });
 
-            cleanedHtml = cleanedHtml.replace(/<a([^>]*)\shref\s*=\s*(["'])([^"']*)\2/gi, (match, before, quote, href) => {
-                const placeholder = `__HREF_PLACEHOLDER_${hrefCounter}__`;
-                hrefMap.set(placeholder, href);
-                hrefCounter++;
-                return `<a${before} data-original-href=${quote}${placeholder}${quote} href=${quote}${placeholder}${quote}`;
+            cleanedHtml = cleanedHtml.replace(/<a([^>]*)\shref\s*=\s*(["'])([^"']*)\2/gi, (m, before, q, href) => {
+                const p = `__HREF_${hrefCounter++}__`;
+                hrefMap.set(p, href);
+                return `<a${before} data-original-href=${q}${p}${q} href=${q}${p}${q}`;
             });
 
-            cleanedHtml = cleanedHtml.replace(/url\s*\(\s*(["']?)([^)]+)\1\s*\)/gi, (match, quote, url) => {
-                const placeholder = `__URL_PLACEHOLDER_${srcCounter}__`;
-                srcMap.set(placeholder, url);
-                srcCounter++;
-                return `url(${quote}${placeholder}${quote})`;
+            cleanedHtml = cleanedHtml.replace(/url\s*\(\s*(["']?)([^)]+)\1\s*\)/gi, (m, q, url) => {
+                const p = `__URL_${srcCounter++}__`;
+                srcMap.set(p, url);
+                return `url(${q}${p}${q})`;
             });
 
-            const doc = parser.parseFromString('<div id="__wrapper__">' + cleanedHtml + '</div>', 'text/html');
-            const wrapper = doc.getElementById('__wrapper__');
+            const doc = parser.parseFromString('<div id="__w__">' + cleanedHtml + '</div>', 'text/html');
+            const wrapper = doc.getElementById('__w__');
 
             wrapper.querySelectorAll('[data-original-src]').forEach(el => {
-                const placeholder = el.getAttribute('data-original-src');
-                const originalSrc = srcMap.get(placeholder);
-                if (originalSrc) el.setAttribute('src', originalSrc);
+                const p = el.getAttribute('data-original-src');
+                if (srcMap.has(p)) el.setAttribute('src', srcMap.get(p));
                 el.removeAttribute('data-original-src');
             });
 
             wrapper.querySelectorAll('[data-original-href]').forEach(el => {
-                const placeholder = el.getAttribute('data-original-href');
-                const originalHref = hrefMap.get(placeholder);
-                if (originalHref) el.setAttribute('href', originalHref);
+                const p = el.getAttribute('data-original-href');
+                if (hrefMap.has(p)) el.setAttribute('href', hrefMap.get(p));
                 el.removeAttribute('data-original-href');
             });
 
@@ -673,325 +831,203 @@
             fixIframes(wrapper);
 
             let result = wrapper.innerHTML;
-
-            srcMap.forEach((originalUrl, placeholder) => {
-                result = result.split(placeholder).join(originalUrl);
-            });
-
-            result = prettyPrintHTML(result);
-            return result;
+            srcMap.forEach((v, k) => { result = result.split(k).join(v); });
+            return prettyPrintHTML(result);
         }
 
         function extractStyleRules(html) {
             const rules = {};
-            const styleRegex = /<style[^>]*>([\s\S]*?)<\/style>/gi;
-            let match;
-            while ((match = styleRegex.exec(html)) !== null) {
-                parseCSS(match[1], rules);
-            }
+            const re = /<style[^>]*>([\s\S]*?)<\/style>/gi;
+            let m;
+            while ((m = re.exec(html)) !== null) parseCSS(m[1], rules);
             return rules;
         }
 
-        function parseCSS(cssText, rules) {
-            cssText = cssText.replace(/\/\*[\s\S]*?\*\//g, '');
-            const ruleRegex = /([^{]+)\{([^}]*)\}/g;
-            let match;
-            while ((match = ruleRegex.exec(cssText)) !== null) {
-                const selectors = match[1].trim().split(',').map(s => s.trim());
-                const properties = match[2].trim();
-                selectors.forEach(selector => {
-                    if (selector.includes(':') || selector.includes('::')) return;
-                    if (!rules[selector]) rules[selector] = '';
-                    rules[selector] += properties + ';';
+        function parseCSS(css, rules) {
+            css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+            const re = /([^{]+)\{([^}]*)\}/g;
+            let m;
+            while ((m = re.exec(css)) !== null) {
+                m[1].trim().split(',').map(s => s.trim()).forEach(sel => {
+                    if (sel.includes(':') || sel.includes('::')) return;
+                    rules[sel] = (rules[sel] || '') + m[2].trim() + ';';
                 });
             }
-            return rules;
         }
 
-        function applyInlineStyles(element, rules) {
-            for (const [selector, styles] of Object.entries(rules)) {
+        function applyInlineStyles(el, rules) {
+            for (const [sel, styles] of Object.entries(rules)) {
                 try {
-                    element.querySelectorAll(selector).forEach(el => {
-                        const existingStyle = el.getAttribute('style') || '';
-                        el.setAttribute('style', cleanupStyles(existingStyle + styles));
+                    el.querySelectorAll(sel).forEach(e => {
+                        e.setAttribute('style', cleanupStyles((e.getAttribute('style') || '') + styles));
                     });
                 } catch (e) {}
             }
         }
 
-        function cleanupStyles(styleString) {
-            const properties = {};
-            styleString.split(';').filter(p => p.trim()).forEach(part => {
-                const colonIndex = part.indexOf(':');
-                if (colonIndex > 0) {
-                    const prop = part.substring(0, colonIndex).trim().toLowerCase();
-                    const value = part.substring(colonIndex + 1).trim();
-                    if (prop && value) properties[prop] = value;
-                }
+        function cleanupStyles(s) {
+            const p = {};
+            s.split(';').filter(x => x.trim()).forEach(part => {
+                const i = part.indexOf(':');
+                if (i > 0) p[part.substring(0, i).trim().toLowerCase()] = part.substring(i + 1).trim();
             });
-            return Object.entries(properties).map(([p, v]) => `${p}: ${v}`).join('; ');
+            return Object.entries(p).map(([k, v]) => `${k}: ${v}`).join('; ');
         }
 
-        function convertDeprecatedTags(element) {
-            element.querySelectorAll('center').forEach(el => {
-                const div = document.createElement('div');
-                div.style.textAlign = 'center';
-                div.innerHTML = el.innerHTML;
-                copyAttributes(el, div);
-                el.parentNode.replaceChild(div, el);
+        function convertDeprecatedTags(el) {
+            el.querySelectorAll('center').forEach(e => {
+                const d = document.createElement('div');
+                d.style.textAlign = 'center';
+                d.innerHTML = e.innerHTML;
+                copyAttrs(e, d);
+                e.replaceWith(d);
             });
-
-            element.querySelectorAll('font').forEach(el => {
-                const span = document.createElement('span');
-                span.innerHTML = el.innerHTML;
-                let styles = [];
-                if (el.getAttribute('color')) styles.push('color: ' + el.getAttribute('color'));
-                if (el.getAttribute('face')) styles.push('font-family: ' + el.getAttribute('face'));
-                if (el.getAttribute('size')) {
-                    const sizeMap = {'1':'10px','2':'13px','3':'16px','4':'18px','5':'24px','6':'32px','7':'48px'};
-                    styles.push('font-size: ' + (sizeMap[el.getAttribute('size')] || '16px'));
+            el.querySelectorAll('font').forEach(e => {
+                const s = document.createElement('span');
+                s.innerHTML = e.innerHTML;
+                const st = [];
+                if (e.getAttribute('color')) st.push('color: ' + e.getAttribute('color'));
+                if (e.getAttribute('face')) st.push('font-family: ' + e.getAttribute('face'));
+                if (e.getAttribute('size')) {
+                    const m = {'1':'10px','2':'13px','3':'16px','4':'18px','5':'24px','6':'32px','7':'48px'};
+                    st.push('font-size: ' + (m[e.getAttribute('size')] || '16px'));
                 }
-                if (styles.length) span.setAttribute('style', styles.join('; '));
-                el.parentNode.replaceChild(span, el);
+                if (st.length) s.setAttribute('style', st.join('; '));
+                e.replaceWith(s);
             });
-
-            element.querySelectorAll('b').forEach(el => {
-                const strong = document.createElement('strong');
-                strong.innerHTML = el.innerHTML;
-                copyAttributes(el, strong);
-                el.parentNode.replaceChild(strong, el);
-            });
-
-            element.querySelectorAll('i').forEach(el => {
-                const em = document.createElement('em');
-                em.innerHTML = el.innerHTML;
-                copyAttributes(el, em);
-                el.parentNode.replaceChild(em, el);
-            });
-
-            element.querySelectorAll('s, strike').forEach(el => {
-                const del = document.createElement('del');
-                del.innerHTML = el.innerHTML;
-                copyAttributes(el, del);
-                el.parentNode.replaceChild(del, el);
-            });
-
-            element.querySelectorAll('u').forEach(el => {
-                const span = document.createElement('span');
-                span.innerHTML = el.innerHTML;
-                span.style.textDecoration = 'underline';
-                copyAttributes(el, span);
-                el.parentNode.replaceChild(span, el);
-            });
+            el.querySelectorAll('b').forEach(e => { const n = document.createElement('strong'); n.innerHTML = e.innerHTML; copyAttrs(e, n); e.replaceWith(n); });
+            el.querySelectorAll('i').forEach(e => { const n = document.createElement('em'); n.innerHTML = e.innerHTML; copyAttrs(e, n); e.replaceWith(n); });
+            el.querySelectorAll('s, strike').forEach(e => { const n = document.createElement('del'); n.innerHTML = e.innerHTML; copyAttrs(e, n); e.replaceWith(n); });
+            el.querySelectorAll('u').forEach(e => { const n = document.createElement('span'); n.innerHTML = e.innerHTML; n.style.textDecoration = 'underline'; copyAttrs(e, n); e.replaceWith(n); });
         }
 
-        function copyAttributes(source, target) {
-            for (const attr of source.attributes) {
-                if (attr.name !== 'style') {
-                    target.setAttribute(attr.name, attr.value);
-                } else {
-                    const existingStyle = target.getAttribute('style') || '';
-                    target.setAttribute('style', existingStyle + '; ' + attr.value);
-                }
+        function copyAttrs(src, tgt) {
+            for (const a of src.attributes) {
+                if (a.name !== 'style') tgt.setAttribute(a.name, a.value);
+                else tgt.setAttribute('style', (tgt.getAttribute('style') || '') + '; ' + a.value);
             }
         }
 
-        function cleanProblematicAttributes(element) {
-            const problematicAttrs = ['onload','onerror','onclick','onmouseover','onmouseout','onfocus','onblur','onchange','onsubmit','onreset','onkeydown','onkeyup','onkeypress','data-mce-style','data-mce-href','data-mce-src','contenteditable','spellcheck'];
-            element.querySelectorAll('*').forEach(el => {
-                problematicAttrs.forEach(attr => el.removeAttribute(attr));
-                if (el.getAttribute('class') === '') el.removeAttribute('class');
-                if (el.getAttribute('style') === '') el.removeAttribute('style');
+        function cleanProblematicAttributes(el) {
+            const bad = ['onload','onerror','onclick','onmouseover','onmouseout','onfocus','onblur','onchange','onsubmit','onreset','onkeydown','onkeyup','onkeypress','data-mce-style','data-mce-href','data-mce-src','contenteditable','spellcheck'];
+            el.querySelectorAll('*').forEach(e => {
+                bad.forEach(a => e.removeAttribute(a));
+                if (e.getAttribute('class') === '') e.removeAttribute('class');
+                if (e.getAttribute('style') === '') e.removeAttribute('style');
             });
         }
 
-        function fixTableStructure(element) {
-            element.querySelectorAll('table').forEach(table => {
-                const directTrs = Array.from(table.children).filter(c => c.tagName === 'TR');
-                if (directTrs.length) {
-                    const tbody = document.createElement('tbody');
-                    directTrs.forEach(tr => tbody.appendChild(tr));
-                    table.appendChild(tbody);
+        function fixTableStructure(el) {
+            el.querySelectorAll('table').forEach(t => {
+                const trs = Array.from(t.children).filter(c => c.tagName === 'TR');
+                if (trs.length) { const tb = document.createElement('tbody'); trs.forEach(tr => tb.appendChild(tr)); t.appendChild(tb); }
+                const st = t.getAttribute('style') || '';
+                if (st.includes('border') && !t.hasAttribute('border')) t.setAttribute('border', '1');
+                if (t.hasAttribute('width')) {
+                    const w = t.getAttribute('width');
+                    if (!st.includes('width')) t.setAttribute('style', st + '; width: ' + (w.includes('%') || w.includes('px') ? w : w + 'px'));
                 }
-                const style = table.getAttribute('style') || '';
-                if (style.includes('border') && !table.hasAttribute('border')) table.setAttribute('border', '1');
-                if (table.hasAttribute('width')) {
-                    const width = table.getAttribute('width');
-                    const existingStyle = table.getAttribute('style') || '';
-                    if (!existingStyle.includes('width')) {
-                        table.setAttribute('style', existingStyle + '; width: ' + (width.includes('%') || width.includes('px') ? width : width + 'px'));
-                    }
-                }
-                table.querySelectorAll('td, th').forEach(cell => {
-                    ['width','height','bgcolor','valign','align'].forEach(attr => {
-                        if (cell.hasAttribute(attr)) {
-                            const value = cell.getAttribute(attr);
-                            let styleValue = '';
-                            switch(attr) {
-                                case 'width': case 'height': styleValue = `${attr}: ${value.includes('%')||value.includes('px')?value:value+'px'}`; break;
-                                case 'bgcolor': styleValue = `background-color: ${value}`; break;
-                                case 'valign': styleValue = `vertical-align: ${value}`; break;
-                                case 'align': styleValue = `text-align: ${value}`; break;
-                            }
-                            if (styleValue) {
-                                const existingStyle = cell.getAttribute('style') || '';
-                                cell.setAttribute('style', existingStyle + '; ' + styleValue);
-                            }
+                t.querySelectorAll('td, th').forEach(c => {
+                    ['width','height','bgcolor','valign','align'].forEach(a => {
+                        if (c.hasAttribute(a)) {
+                            const v = c.getAttribute(a);
+                            let sv = '';
+                            if (a === 'width' || a === 'height') sv = `${a}: ${v.includes('%') || v.includes('px') ? v : v + 'px'}`;
+                            else if (a === 'bgcolor') sv = `background-color: ${v}`;
+                            else if (a === 'valign') sv = `vertical-align: ${v}`;
+                            else if (a === 'align') sv = `text-align: ${v}`;
+                            if (sv) c.setAttribute('style', (c.getAttribute('style') || '') + '; ' + sv);
                         }
                     });
                 });
             });
         }
 
-        function fixListStructure(element) {
-            element.querySelectorAll('li').forEach(li => {
-                const parent = li.parentElement;
-                if (parent && parent.tagName !== 'UL' && parent.tagName !== 'OL') {
-                    const ul = document.createElement('ul');
-                    li.parentNode.insertBefore(ul, li);
-                    ul.appendChild(li);
+        function fixListStructure(el) {
+            el.querySelectorAll('li').forEach(li => {
+                const p = li.parentElement;
+                if (p && p.tagName !== 'UL' && p.tagName !== 'OL') { const ul = document.createElement('ul'); li.before(ul); ul.appendChild(li); }
+            });
+            el.querySelectorAll('dt').forEach(dt => {
+                const p = dt.parentElement;
+                if (p && p.tagName !== 'DL') {
+                    const dl = document.createElement('dl'); dt.before(dl); dl.appendChild(dt);
+                    let n = dl.nextElementSibling;
+                    while (n && n.tagName === 'DD') { const m = n; n = n.nextElementSibling; dl.appendChild(m); }
                 }
             });
-            element.querySelectorAll('dt').forEach(dt => {
-                const parent = dt.parentElement;
-                if (parent && parent.tagName !== 'DL') {
-                    const dl = document.createElement('dl');
-                    dt.parentNode.insertBefore(dl, dt);
-                    dl.appendChild(dt);
-                    let next = dl.nextElementSibling;
-                    while (next && next.tagName === 'DD') {
-                        const toMove = next;
-                        next = next.nextElementSibling;
-                        dl.appendChild(toMove);
-                    }
-                }
-            });
-            element.querySelectorAll('dd').forEach(dd => {
-                const parent = dd.parentElement;
-                if (parent && parent.tagName !== 'DL') {
-                    const dl = document.createElement('dl');
-                    dd.parentNode.insertBefore(dl, dd);
-                    dl.appendChild(dd);
-                }
-            });
-            ['ul','ol','dl'].forEach(listTag => {
-                element.querySelectorAll(listTag).forEach(list => {
-                    let next = list.nextElementSibling;
-                    while (next && next.tagName === list.tagName) {
-                        while (next.firstChild) list.appendChild(next.firstChild);
-                        const toRemove = next;
-                        next = next.nextElementSibling;
-                        toRemove.remove();
-                    }
+            el.querySelectorAll('dd').forEach(dd => { const p = dd.parentElement; if (p && p.tagName !== 'DL') { const dl = document.createElement('dl'); dd.before(dl); dl.appendChild(dd); } });
+            ['ul','ol','dl'].forEach(tag => {
+                el.querySelectorAll(tag).forEach(list => {
+                    let n = list.nextElementSibling;
+                    while (n && n.tagName === list.tagName) { while (n.firstChild) list.appendChild(n.firstChild); const r = n; n = n.nextElementSibling; r.remove(); }
                 });
             });
         }
 
-        function fixLinks(element) {
-            element.querySelectorAll('a').forEach(link => {
-                const href = link.getAttribute('href') || '';
-                if (href.startsWith('//')) link.setAttribute('href', 'https:' + href);
-                if (link.getAttribute('target') === '_blank') {
-                    const rel = link.getAttribute('rel') || '';
-                    if (!rel.includes('noopener')) link.setAttribute('rel', (rel + ' noopener noreferrer').trim());
-                }
-                if (href.toLowerCase().startsWith('javascript:')) {
-                    link.removeAttribute('href');
-                    link.setAttribute('role', 'button');
-                }
+        function fixLinks(el) {
+            el.querySelectorAll('a').forEach(a => {
+                const h = a.getAttribute('href') || '';
+                if (h.startsWith('//')) a.setAttribute('href', 'https:' + h);
+                if (a.getAttribute('target') === '_blank') { const r = a.getAttribute('rel') || ''; if (!r.includes('noopener')) a.setAttribute('rel', (r + ' noopener noreferrer').trim()); }
+                if (h.toLowerCase().startsWith('javascript:')) { a.removeAttribute('href'); a.setAttribute('role', 'button'); }
             });
-            element.querySelectorAll('img').forEach(img => {
+            el.querySelectorAll('img').forEach(img => {
                 if (!img.hasAttribute('alt')) img.setAttribute('alt', '');
-                ['width','height'].forEach(attr => {
-                    if (img.hasAttribute(attr)) {
-                        const value = img.getAttribute(attr);
-                        const existingStyle = img.getAttribute('style') || '';
-                        if (!existingStyle.includes(attr)) {
-                            img.setAttribute('style', existingStyle + `; ${attr}: ${value.includes('%')||value.includes('px')?value:value+'px'}`);
-                        }
+                ['width','height'].forEach(a => {
+                    if (img.hasAttribute(a)) {
+                        const v = img.getAttribute(a), st = img.getAttribute('style') || '';
+                        if (!st.includes(a)) img.setAttribute('style', st + `; ${a}: ${v.includes('%') || v.includes('px') ? v : v + 'px'}`);
                     }
                 });
             });
         }
 
-        function fixEmptyTags(element) {
-            const tagsToFix = ['a','span','div','p','td','th','li','h1','h2','h3','h4','h5','h6','i','em','strong','b'];
-            tagsToFix.forEach(tagName => {
-                element.querySelectorAll(tagName).forEach(el => {
-                    if (el.innerHTML.trim() === '') {
-                        const hasIconClass = el.className && (el.className.includes('fa-') || el.className.includes('icon') || el.className.includes('glyphicon'));
-                        el.innerHTML = hasIconClass ? '&#8203;' : '&nbsp;';
+        function fixEmptyTags(el) {
+            ['a','span','div','p','td','th','li','h1','h2','h3','h4','h5','h6','i','em','strong','b'].forEach(tag => {
+                el.querySelectorAll(tag).forEach(e => {
+                    if (e.innerHTML.trim() === '') {
+                        const ic = e.className && (e.className.includes('fa-') || e.className.includes('icon') || e.className.includes('glyphicon'));
+                        e.innerHTML = ic ? '&#8203;' : '&nbsp;';
                     }
                 });
             });
         }
 
-        function fixIframes(element) {
-            element.querySelectorAll('iframe').forEach(iframe => {
-                if (iframe.hasAttribute('sandbox')) {
-                    const sandbox = iframe.getAttribute('sandbox');
-                    if (!sandbox || sandbox === '') iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+        function fixIframes(el) {
+            el.querySelectorAll('iframe').forEach(f => {
+                if (f.hasAttribute('sandbox')) { const s = f.getAttribute('sandbox'); if (!s) f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups'); }
+                if (!f.hasAttribute('title')) {
+                    const s = f.getAttribute('src') || '';
+                    f.setAttribute('title', s.includes('youtube') ? 'YouTube video' : s.includes('vimeo') ? 'Vimeo video' : 'Embedded content');
                 }
-                if (!iframe.hasAttribute('title')) {
-                    const src = iframe.getAttribute('src') || '';
-                    if (src.includes('youtube')) iframe.setAttribute('title', 'YouTube video');
-                    else if (src.includes('vimeo')) iframe.setAttribute('title', 'Vimeo video');
-                    else iframe.setAttribute('title', 'Embedded content');
-                }
-                if (!iframe.hasAttribute('loading')) iframe.setAttribute('loading', 'lazy');
+                if (!f.hasAttribute('loading')) f.setAttribute('loading', 'lazy');
             });
         }
 
-        function cleanMSWordJunk(html) {
-            html = html.replace(/<o:p[^>]*>[\s\S]*?<\/o:p>/gi, '');
-            html = html.replace(/<w:[^>]*>[\s\S]*?<\/w:[^>]*>/gi, '');
-            html = html.replace(/<m:[^>]*>[\s\S]*?<\/m:[^>]*>/gi, '');
-            html = html.replace(/<st1:[^>]*>[\s\S]*?<\/st1:[^>]*>/gi, '');
-            html = html.replace(/class="?Mso[a-zA-Z]+"?/gi, '');
-            html = html.replace(/mso-[^;:"']+:?[^;:"']*/gi, '');
-            html = html.replace(/style="\s*"/gi, '');
-            html = html.replace(/style='\s*'/gi, '');
-            html = html.replace(/<!--\[if[^\]]*\]>[\s\S]*?<!\[endif\]-->/gi, '');
-            html = html.replace(/<!--\[if[^\]]*\]>[\s\S]*?-->/gi, '');
-            html = html.replace(/<\/?(st1|o|w|m):[^>]*>/gi, '');
-            html = html.replace(/(&nbsp;){3,}/g, '&nbsp;&nbsp;');
-            html = html.replace(/\u200B/g, '');
-            html = html.replace(/&#8203;/g, '');
-            html = html.replace(/<font[^>]*face="Times New Roman"[^>]*>([\s\S]*?)<\/font>/gi, '$1');
-            html = html.replace(/<font[^>]*face="Calibri"[^>]*>([\s\S]*?)<\/font>/gi, '$1');
-            return html;
+        function cleanMSWordJunk(h) {
+            return h.replace(/<o:p[^>]*>[\s\S]*?<\/o:p>/gi, '').replace(/<w:[^>]*>[\s\S]*?<\/w:[^>]*>/gi, '').replace(/<m:[^>]*>[\s\S]*?<\/m:[^>]*>/gi, '').replace(/<st1:[^>]*>[\s\S]*?<\/st1:[^>]*>/gi, '').replace(/class="?Mso[a-zA-Z]+"?/gi, '').replace(/mso-[^;:"']+:?[^;:"']*/gi, '').replace(/style="\s*"/gi, '').replace(/style='\s*'/gi, '').replace(/<!--\[if[^\]]*\]>[\s\S]*?<!\[endif\]-->/gi, '').replace(/<!--\[if[^\]]*\]>[\s\S]*?-->/gi, '').replace(/<\/?(st1|o|w|m):[^>]*>/gi, '').replace(/(&nbsp;){3,}/g, '&nbsp;&nbsp;').replace(/\u200B/g, '').replace(/&#8203;/g, '').replace(/<font[^>]*face="Times New Roman"[^>]*>([\s\S]*?)<\/font>/gi, '$1').replace(/<font[^>]*face="Calibri"[^>]*>([\s\S]*?)<\/font>/gi, '$1');
         }
 
         function prettyPrintHTML(html) {
-            let result = '';
-            let indent = 0;
-            const indentStr = '  ';
+            let r = '', i = 0;
             const tokens = html.split(/(<[^>]+>)/g).filter(t => t.trim());
-            const voidElements = ['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'];
-            const inlineElements = ['a','abbr','b','bdo','br','cite','code','dfn','em','i','img','kbd','q','samp','small','span','strong','sub','sup','var'];
-            let prevWasInline = false;
-
-            tokens.forEach(token => {
-                const isTag = token.startsWith('<');
-                const isClosingTag = token.startsWith('</');
-                const isSelfClosing = token.endsWith('/>') || voidElements.some(v => token.toLowerCase().startsWith('<' + v));
-                let tagName = '';
-                if (isTag) {
-                    const match = token.match(/<\/?([a-zA-Z0-9]+)/);
-                    if (match) tagName = match[1].toLowerCase();
-                }
-                const isInline = inlineElements.includes(tagName);
-                if (isClosingTag && !isInline) indent = Math.max(0, indent - 1);
-                if (isTag) {
-                    if (!isInline && !prevWasInline) result += '\n' + indentStr.repeat(indent) + token;
-                    else result += token;
-                } else {
-                    result += token.trim();
-                }
-                if (isTag && !isClosingTag && !isSelfClosing && !isInline) indent++;
-                prevWasInline = isInline || !isTag;
+            const voids = ['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'];
+            const inlines = ['a','abbr','b','bdo','br','cite','code','dfn','em','i','img','kbd','q','samp','small','span','strong','sub','sup','var'];
+            let prev = false;
+            tokens.forEach(t => {
+                const isTag = t.startsWith('<'), isClose = t.startsWith('</');
+                const isSelf = t.endsWith('/>') || voids.some(v => t.toLowerCase().startsWith('<' + v));
+                let tag = '';
+                if (isTag) { const m = t.match(/<\/?([a-zA-Z0-9]+)/); if (m) tag = m[1].toLowerCase(); }
+                const isInline = inlines.includes(tag);
+                if (isClose && !isInline) i = Math.max(0, i - 1);
+                if (isTag) { if (!isInline && !prev) r += '\n' + '  '.repeat(i) + t; else r += t; }
+                else r += t.trim();
+                if (isTag && !isClose && !isSelf && !isInline) i++;
+                prev = isInline || !isTag;
             });
-            return result.trim();
+            return r.trim();
         }
 
         function clearAll() {
@@ -1000,28 +1036,20 @@
             document.getElementById('preview').innerHTML = '';
             document.getElementById('preview').classList.remove('visible');
             document.getElementById('protected-info').classList.remove('visible');
+            updateLineNumbers('input');
+            updateLineNumbers('output');
         }
 
         function copyOutput() {
-            const output = document.getElementById('output');
-            if (!output.value) {
-                showStatus('Nothing to copy yet!', true);
-                return;
-            }
-            navigator.clipboard.writeText(output.value).then(() => {
-                showStatus('📋 Copied to clipboard!');
-            }).catch(() => {
-                output.select();
-                document.execCommand('copy');
-                showStatus('📋 Copied to clipboard!');
-            });
+            const o = document.getElementById('output');
+            if (!o.value) { showStatus('Nothing to copy yet!', true); return; }
+            navigator.clipboard.writeText(o.value).then(() => showStatus('📋 Copied to clipboard!')).catch(() => { o.select(); document.execCommand('copy'); showStatus('📋 Copied!'); });
         }
 
         function togglePreview() {
-            const preview = document.getElementById('preview');
-            const icon = document.querySelector('.preview-toggle-icon');
-            preview.classList.toggle('visible');
-            icon.style.transform = preview.classList.contains('visible') ? 'rotate(180deg)' : '';
+            const p = document.getElementById('preview'), icon = document.getElementById('preview-icon');
+            p.classList.toggle('visible');
+            icon.style.transform = p.classList.contains('visible') ? 'rotate(180deg)' : '';
         }
     </script>
 </body>
